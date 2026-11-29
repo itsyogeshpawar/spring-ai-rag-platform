@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    default: dev
+  application:
+    name: spring-ai-rag-platform
+
+  ai:
+    model:
+      chat: ${SPRING_AI_MODEL_CHAT:ollama}
+      embedding: ${SPRING_AI_MODEL_EMBEDDING:openai}
+    openai:
+      api-key: ${OPENAI_API_KEY:temp-key}
+      chat:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.7
+      embedding:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+
+logging:
+  level:
+    org.springframework.ai: INFO
