@@ -15,10 +15,13 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.neyotech.platform.config.OllamaRagVectorStore;
+
 @Service
 public class RagService {
 
     private final VectorStore vectorStore;
+    private final VectorStore ollamaVectorStore;
     private final ChatClient ollamaChatClient;
     private final TokenTextSplitter textSplitter;
     private final int topK;
@@ -26,6 +29,7 @@ public class RagService {
 
     public RagService(
             VectorStore vectorStore,
+            OllamaRagVectorStore ollamaRagVectorStore,
             @Qualifier("ollamaChatClient") ChatClient ollamaChatClient,
             @Value("${app.rag.max-chunk-size:1000}") int chunkSize,
             @Value("${app.rag.chunk-overlap:200}") int chunkOverlap,
@@ -33,6 +37,7 @@ public class RagService {
             @Value("${app.rag.top-k:5}") int topK,
             @Value("${app.rag.similarity-threshold:0.0}") double similarityThreshold) {
         this.vectorStore = vectorStore;
+        this.ollamaVectorStore = ollamaRagVectorStore.getVectorStore();
         this.ollamaChatClient = ollamaChatClient;
         this.textSplitter = TokenTextSplitter.builder()
                 .withChunkSize(chunkSize)
@@ -48,10 +53,28 @@ public class RagService {
             throw new InvalidDocumentException("content must not be blank");
         }
 
-        return ingestDocuments(List.of(new Document(content)), suppliedMetadata);
+        return ingestDocuments(this.vectorStore, List.of(new Document(content)), suppliedMetadata);
+    }
+
+    public IngestionResult ingestOllama(String content, Map<String, String> suppliedMetadata) {
+        if (content == null || content.isBlank()) {
+            throw new InvalidDocumentException("content must not be blank");
+        }
+
+        return ingestDocuments(this.ollamaVectorStore, List.of(new Document(content)), suppliedMetadata);
     }
 
     public IngestionResult ingestDocuments(List<Document> sourceDocuments,
+            Map<String, String> suppliedMetadata) {
+        return ingestDocuments(this.vectorStore, sourceDocuments, suppliedMetadata);
+    }
+
+    public IngestionResult ingestOllamaDocuments(List<Document> sourceDocuments,
+            Map<String, String> suppliedMetadata) {
+        return ingestDocuments(this.ollamaVectorStore, sourceDocuments, suppliedMetadata);
+    }
+
+    private IngestionResult ingestDocuments(VectorStore targetVectorStore, List<Document> sourceDocuments,
             Map<String, String> suppliedMetadata) {
         if (sourceDocuments == null || sourceDocuments.isEmpty()) {
             throw new InvalidDocumentException("The uploaded file contains no extractable text");
@@ -85,12 +108,20 @@ public class RagService {
             throw new InvalidDocumentException("Document content must contain text that can be indexed");
         }
 
-        vectorStore.add(chunks);
+        targetVectorStore.add(chunks);
         return new IngestionResult(documentId, chunks.size());
     }
 
     public QueryResult query(String question) {
-        List<Document> matches = vectorStore.similaritySearch(SearchRequest.builder()
+        return query(this.vectorStore, question);
+    }
+
+    public QueryResult queryOllama(String question) {
+        return query(this.ollamaVectorStore, question);
+    }
+
+    private QueryResult query(VectorStore targetVectorStore, String question) {
+        List<Document> matches = targetVectorStore.similaritySearch(SearchRequest.builder()
                 .query(question)
                 .topK(this.topK)
                 .similarityThreshold(this.similarityThreshold)

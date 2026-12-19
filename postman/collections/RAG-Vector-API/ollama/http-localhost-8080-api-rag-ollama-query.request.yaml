@@ -1,0 +1,17 @@
+$kind: http-request
+name: http://localhost:8080/api/rag/ollama/query
+description: |-
+  Generated from cURL: curl --request POST http://localhost:8080/api/rag/ollama/query \
+    --header 'Content-Type: application/json' \
+    --data '{"query":"What does Spring AI connect?"}'
+url: http://localhost:8080/api/rag/ollama/query
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: What does Spring AI connect?
+auth:
+  type: noauth
+order: 3000

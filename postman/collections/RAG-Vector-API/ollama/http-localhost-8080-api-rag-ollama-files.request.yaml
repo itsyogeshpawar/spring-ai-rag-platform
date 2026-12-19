@@ -1,0 +1,14 @@
+$kind: http-request
+name: http://localhost:8080/api/rag/ollama/files
+description: |-
+  Generated from cURL: curl --request POST http://localhost:8080/api/rag/ollama/files \
+    --form 'file=@./document.pdf'
+url: http://localhost:8080/api/rag/ollama/files
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ./document.pdf
+order: 2000

@@ -33,6 +33,10 @@ app:
     chunk-overlap: 200
     top-k: 5
     similarity-threshold: 0.0
+    ollama:
+      embedding-model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+      dimensions: ${OLLAMA_EMBEDDING_DIMENSIONS:768}
+      table-name: ${OLLAMA_VECTOR_TABLE_NAME:vector_store_ollama}
   cors:
     allowed-origins: "*"
     allowed-methods: "*"
