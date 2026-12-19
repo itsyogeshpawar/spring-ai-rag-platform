@@ -1,0 +1,13 @@
+$kind: http-request
+description: |-
+  Generated from cURL: curl --request POST http://localhost:8080/api/rag/files \
+    --form 'file=@./document.pdf'
+url: http://localhost:8080/api/rag/files
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ./document.pdf
+order: 2000

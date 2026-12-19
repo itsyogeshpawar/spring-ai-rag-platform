@@ -1,0 +1,14 @@
+$kind: http-request
+name: ollama - /api/chat/customize/prompt
+description: ""
+url: http://localhost:8080/api/chat/customize/prompt
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "query": " What is model name you are using now"
+    }
+order: 7000

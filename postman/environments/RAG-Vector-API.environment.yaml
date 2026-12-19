@@ -1,0 +1,4 @@
+name: RAG-Vector-API
+values:
+  - key: baseUrl
+    value: 'http://localhost:8080'

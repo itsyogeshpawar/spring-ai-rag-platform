@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:8080/api/rag/documents
+description: |-
+  Generated from cURL: curl --request POST http://localhost:8080/api/rag/documents \
+    --header 'Content-Type: application/json' \
+    --data '{"content":"Spring AI connects Java applications to AI models.","metadata":{"source":"getting-started"}}'
+url: http://localhost:8080/api/rag/documents
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"content":"Spring AI connects Java applications to AI
+    models.","metadata":{"source":"getting-started"}}'
+order: 943

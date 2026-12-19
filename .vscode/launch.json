@@ -6,7 +6,8 @@
       "name": "Spring Boot: SpringAiRagPlatformApplication",
       "request": "launch",
       "mainClass": "com.neyotech.platform.SpringAiRagPlatformApplication",
-      "projectName": "spring-ai-rag-platform"
+      "projectName": "spring-ai-rag-platform",
+      "cwd": "${workspaceFolder}"
     }
   ]
 }

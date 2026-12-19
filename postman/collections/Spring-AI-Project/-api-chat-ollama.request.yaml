@@ -1,0 +1,14 @@
+$kind: http-request
+name: /api/chat/ollama
+description: ""
+url: http://localhost:8080/api/chat/ollama
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "query": " What is modelk name you are using now"
+    }
+order: 3000

@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/chat?q=WhatIsYourNAme
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  q: WhatIsYourNAme
+body:
+  type: json
+  content: '{"q":"Hi your name"}'
+order: 2000

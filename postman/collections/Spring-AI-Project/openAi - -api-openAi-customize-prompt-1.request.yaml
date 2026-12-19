@@ -1,0 +1,14 @@
+$kind: http-request
+name: openAi - /api/openAi/customize/prompt
+description: ""
+url: http://localhost:8080/api/openAi/customize/prompt
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "request": "Do you knwo any book of Sudha murthy"
+    }
+order: 9000

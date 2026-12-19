@@ -1,0 +1,17 @@
+$kind: http-request
+name: http://localhost:8080/api/rag/query
+description: |-
+  Generated from cURL: curl --request POST http://localhost:8080/api/rag/query \
+    --header 'Content-Type: application/json' \
+    --data '{"query":"What does Spring AI connect?"}'
+url: "{{baseUrl}}/api/rag/query"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: What does Spring AI connect?
+auth:
+  type: noauth
+order: 1000

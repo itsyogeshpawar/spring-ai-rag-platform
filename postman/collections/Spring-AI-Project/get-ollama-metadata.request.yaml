@@ -1,0 +1,13 @@
+$kind: http-request
+name: get/ollama/metadata
+description: ""
+url: http://localhost:8080/get/ollama/metadata?prompt=give me information about model
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  prompt: give me information about model
+body:
+  type: json
+  content: '{"q":"Hi your name"}'
+order: 2807

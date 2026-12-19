@@ -3,13 +3,19 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/ragdev}
     username: ${SPRING_DATASOURCE_USERNAME:rag}
     password: ${SPRING_DATASOURCE_PASSWORD:rag}
-
   ai:
+    model:
+      embedding: ${SPRING_AI_MODEL_EMBEDDING:openai}
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
-        options:
-          model: ${OLLAMA_CHAT_MODEL:llama3.2}
+        model: ${OLLAMA_CHAT_MODEL:llama3.2}
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-6-luna}
+      embedding:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
     vectorstore:
       pgvector:
         index-type: HNSW
@@ -18,10 +24,6 @@ spring:
         table-name: vector_store
         schema-name: public
         initialize-schema: true
-  servlet:
-    multipart:
-      max-file-size: 25MB
-      max-request-size: 50MB
 
 app:
   rag:
@@ -36,11 +38,7 @@ app:
     allowed-methods: "*"
     allowed-headers: "*"
 
-server:
-  port: ${SERVER_PORT:8080}
-
 logging:
   level:
-    root: INFO
     org.hibernate.SQL: DEBUG
     org.hibernate.orm.jdbc.bind: TRACE
