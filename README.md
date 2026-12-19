@@ -2,6 +2,10 @@
 
 Modular RAG backend built with Java and Spring AI. It supports document ingestion into PostgreSQL with pgvector and chat through local Ollama or cloud AI providers.
 
+## API contract
+
+The root-level [`spring-ai-rag-contract.yaml`](./spring-ai-rag-contract.yaml) documents the current chat and RAG endpoints in OpenAPI 3.1 format. Import it into [Swagger Editor](https://editor.swagger.io/) or another OpenAPI-compatible tool to browse and share the API contract. The specification targets `http://localhost:8080` by default; change the `servers` URL when sharing an environment-specific contract.
+
 ## RAG API
 
 Run PostgreSQL/pgvector and Ollama, then start the application with the `dev` profile. The development configuration uses OpenAI embeddings (requires `OPENAI_API_KEY`) and Ollama for RAG answers.

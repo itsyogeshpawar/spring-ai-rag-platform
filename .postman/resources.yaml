@@ -2,8 +2,9 @@
 workspace:
   id: 767c555a-d9ad-4a98-8714-6d806707ad01
 
-# All resources in the `postman/` folder are automatically registered in Local View.
-# Point to additional files outside the `postman/` folder to register them individually. Example:
-#localResources:
-#  collections:
-#    - ../tests/E2E Test Collection/
+localResources:
+  specs:
+    - ../spring-ai-rag-contract.yaml
+resourceNameMappings:
+  specs:
+    - ../spring-ai-rag-contract.yaml: openapi.yaml

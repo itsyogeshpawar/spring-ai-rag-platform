@@ -1,0 +1,518 @@
+openapi: 3.1.0
+info:
+  title: Spring AI RAG Platform API
+  description: |
+    Shareable API contract for the currently implemented chat and RAG endpoints.
+    OpenAI-backed and Ollama-backed functionality are documented separately.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+tags:
+  - name: Chat
+    description: Direct chat and model metadata endpoints
+  - name: RAG
+    description: Document ingestion and retrieval-augmented chat endpoints
+paths:
+  /api/chat/prompt:
+    post:
+      tags: [Chat]
+      summary: Chat with Ollama
+      description: Sends a prompt directly to the configured Ollama chat model.
+      operationId: chatWithOllama
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              query: Explain retrieval-augmented generation.
+      responses:
+        '200':
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/chat/customize/prompt:
+    post:
+      tags: [Chat]
+      summary: Get a structured response from Ollama
+      description: Asks Ollama to return a response matching the CustomizeEntity shape.
+      operationId: customizeOllamaPrompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              query: Return details about the Spring AI project.
+      responses:
+        '200':
+          description: Structured response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomizeEntity'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/chat/openai/customize/prompt:
+    post:
+      tags: [Chat]
+      summary: Chat with OpenAI using configured options
+      description: Sends a prompt to the OpenAI chat model and returns its text response.
+      operationId: chatWithOpenAIConfiguredModel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              query: Summarize the purpose of a vector database.
+      responses:
+        '200':
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/chat/ollama:
+    post:
+      tags: [Chat]
+      summary: Chat with Ollama
+      description: Sends a prompt directly to the configured Ollama chat model.
+      operationId: chatWithOllamaAlias
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              query: Explain retrieval-augmented generation.
+      responses:
+        '200':
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/chat/openai:
+    post:
+      tags: [Chat]
+      summary: Chat with OpenAI
+      description: Sends a prompt directly to the configured OpenAI chat model.
+      operationId: chatWithOpenAI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            example:
+              query: Explain retrieval-augmented generation.
+      responses:
+        '200':
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/openAi/customize/prompt:
+    post:
+      tags: [Chat]
+      summary: Get a structured response from OpenAI
+      description: Asks OpenAI to return a response matching the CustomizeEntity shape.
+      operationId: customizeOpenAIPrompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomizePromptRequest'
+            example:
+              request: Return details about the Spring AI project.
+      responses:
+        '200':
+          description: Structured response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomizeEntity'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /get/openai/metadata:
+    get:
+      tags: [Chat]
+      summary: Get OpenAI response metadata
+      operationId: getOpenAIMetadata
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Prompt sent to OpenAI to produce the response metadata.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Provider-specific chat response metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponseMetadata'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /get/ollama/metadata:
+    get:
+      tags: [Chat]
+      summary: Get Ollama response metadata
+      operationId: getOllamaMetadata
+      parameters:
+        - name: prompt
+          in: query
+          required: true
+          description: Prompt sent to Ollama to produce the response metadata.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Provider-specific chat response metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponseMetadata'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/rag/documents:
+    post:
+      tags: [RAG]
+      summary: Index text using the configured embedding provider
+      description: Splits and indexes text in the default PGVector store.
+      operationId: ingestDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestRequest'
+            example:
+              content: Spring AI connects Java applications to AI models.
+              metadata:
+                source: getting-started
+      responses:
+        '201':
+          description: Text indexed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/rag/ollama/documents:
+    post:
+      tags: [RAG]
+      summary: Index text using Ollama embeddings
+      description: Splits and indexes text in the separate Ollama PGVector store.
+      operationId: ingestOllamaDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestRequest'
+            example:
+              content: Spring AI connects Java applications to AI models.
+              metadata:
+                source: getting-started
+      responses:
+        '201':
+          description: Text indexed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/rag/files:
+    post:
+      tags: [RAG]
+      summary: Upload and index a PDF or DOCX file
+      description: |
+        Maximum file size is 25 MB. PDFs are extracted page by page.
+        Scanned PDFs require OCR, which is not provided by this endpoint.
+      operationId: ingestFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentFileUpload'
+      responses:
+        '201':
+          description: File extracted and indexed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileIngestionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/rag/ollama/files:
+    post:
+      tags: [RAG]
+      summary: Upload and index a PDF, DOC, or DOCX file using Ollama embeddings
+      description: |
+        Maximum file size is 25 MB. PDFs are extracted page by page.
+        Scanned PDFs require OCR, which is not provided by this endpoint.
+      operationId: ingestOllamaFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentFileUpload'
+      responses:
+        '201':
+          description: File extracted and indexed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileIngestionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/rag/query:
+    post:
+      tags: [RAG]
+      summary: Query indexed documents
+      description: Retrieves matching passages and generates an answer using Ollama chat.
+      operationId: queryRag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryRequest'
+            example:
+              query: What does Spring AI connect?
+      responses:
+        '200':
+          description: Generated answer and retrieved sources
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/rag/ollama/query:
+    post:
+      tags: [RAG]
+      summary: Query documents indexed with Ollama embeddings
+      description: Retrieves matching passages from the Ollama PGVector store and generates an answer using Ollama chat.
+      operationId: queryOllamaRag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryRequest'
+            example:
+              query: What does Spring AI connect?
+      responses:
+        '200':
+          description: Generated answer and retrieved sources
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  schemas:
+    ChatRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 1
+          description: User prompt. Must not be blank.
+    CustomizePromptRequest:
+      type: object
+      required: [request]
+      properties:
+        request:
+          type: string
+          minLength: 1
+          description: User prompt. Must not be blank.
+    ChatResponse:
+      type: object
+      required: [response]
+      properties:
+        response:
+          type: string
+    CustomizeEntity:
+      type: object
+      properties:
+        title:
+          type: [string, 'null']
+        content:
+          type: [string, 'null']
+        author:
+          type: [string, 'null']
+        createdYearDate:
+          type: [string, 'null']
+        facts:
+          type: [string, 'null']
+    ChatResponseMetadata:
+      type: object
+      description: Spring AI provider-specific response metadata; its fields depend on the selected model.
+      additionalProperties: true
+    IngestRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          description: Text to split, embed, and index. Must not be blank.
+        metadata:
+          type: object
+          description: Optional string metadata stored with each indexed chunk.
+          additionalProperties:
+            type: string
+    IngestionResult:
+      type: object
+      required: [documentId, chunksIndexed]
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        chunksIndexed:
+          type: integer
+          minimum: 1
+    DocumentFileUpload:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: |
+            Maximum 25 MB. Default RAG accepts PDF or DOCX.
+            Ollama RAG accepts PDF, DOC, or DOCX.
+    FileIngestionResult:
+      type: object
+      required: [documentId, chunksIndexed, extractedSegments]
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        chunksIndexed:
+          type: integer
+          minimum: 1
+        extractedSegments:
+          type: integer
+          minimum: 1
+          description: Number of extracted PDF pages or Word document segments.
+    QueryRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 1
+          description: Question to search for in the corresponding vector store.
+    QueryResult:
+      type: object
+      required: [answer, sources]
+      properties:
+        answer:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+    Source:
+      type: object
+      properties:
+        documentId:
+          type: [string, 'null']
+          format: uuid
+        fileName:
+          type: [string, 'null']
+        pageNumber:
+          type: [integer, 'null']
+        chunkIndex:
+          type: [integer, 'null']
+        score:
+          type: [number, 'null']
+    ErrorResponse:
+      type: object
+      description: Spring Boot error response. Exact fields may vary by framework configuration.
+      properties:
+        timestamp:
+          type: [string, 'null']
+          format: date-time
+        status:
+          type: [integer, 'null']
+        error:
+          type: [string, 'null']
+        path:
+          type: [string, 'null']
+  responses:
+    BadRequest:
+      description: Invalid, missing, or unsupported request data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    PayloadTooLarge:
+      description: Uploaded file exceeds the configured maximum size
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServerError:
+      description: The model provider or application failed to process the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
